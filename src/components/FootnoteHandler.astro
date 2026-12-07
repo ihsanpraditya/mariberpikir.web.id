@@ -1,0 +1,26 @@
+---
+import "littlefoot/dist/littlefoot.css";
+---
+
+<script>
+    import { littlefoot } from "littlefoot";
+
+    function initFootnotes() {
+        littlefoot({
+            anchorPattern: /#(user-content-)?(fn|footnote|note)[:\-_\d]/gi,
+            activateOnHover: true,
+            dismissOnUnhover: true,
+            hoverDelay: 150,
+        });
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", initFootnotes, {
+            once: true,
+        });
+    } else {
+        initFootnotes();
+    }
+
+    document.addEventListener("astro:after-swap", initFootnotes);
+</script>

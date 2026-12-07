@@ -1,0 +1,104 @@
+---
+import '../app.css';
+
+interface Props {
+  title: string;
+  description?: string;
+}
+
+const {
+  title,
+  description = 'Esai panjang mengenai ekonomi, politik, dan sosial dari sudut pandang objektif dan berbasis data.',
+} = Astro.props;
+---
+
+<!doctype html>
+<html lang="id" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description} />
+    <meta name="generator" content={Astro.generator} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" />
+    <title>{title}</title>
+
+    <!-- Google Fonts: Fraunces (Judul) & Source Serif 4 (Isi) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400..700;1,8..60,400..600&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Cegah kedipan tema saat halaman dimuat -->
+    <script is:inline>
+      (function () {
+        const stored = localStorage.getItem('theme');
+        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const theme = stored || (prefersDark ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-theme', theme);
+      })();
+    </script>
+  </head>
+  <body>
+    <div class="mx-auto max-w-[700px] px-5 sm:px-6">
+      <header
+        class="flex items-center justify-between border-b py-6"
+        style="border-color: var(--border-subtle);"
+      >
+        <a
+          href="/"
+          class="font-heading text-xl font-semibold tracking-tight no-underline"
+          style="color: var(--text-primary);"
+        >
+          Mari Berpikir
+        </a>
+
+        <button
+          id="theme-toggle"
+          type="button"
+          class="cursor-pointer border px-3 py-1 text-xs font-sans uppercase tracking-wider transition-opacity hover:opacity-80"
+          style="border-color: var(--border-subtle); color: var(--text-muted);"
+          aria-label="Ubah mode warna"
+        >
+          <span id="theme-label">Mode Gelap</span>
+        </button>
+      </header>
+
+      <main class="py-10 sm:py-14">
+        <slot />
+      </main>
+
+      <footer
+        class="border-t py-8 text-sm font-sans"
+        style="border-color: var(--border-subtle); color: var(--text-muted);"
+      >
+        <p>Mari Berpikir — Esai Ekonomi, Politik, dan Sosial Berbasis Data.</p>
+      </footer>
+    </div>
+
+    <script is:inline>
+      (function () {
+        const btn = document.getElementById('theme-toggle');
+        const label = document.getElementById('theme-label');
+        if (!btn || !label) return;
+
+        function syncLabel() {
+          const current = document.documentElement.getAttribute('data-theme') || 'light';
+          label.textContent = current === 'dark' ? 'Mode Terang' : 'Mode Gelap';
+        }
+
+        syncLabel();
+
+        btn.addEventListener('click', function () {
+          const current = document.documentElement.getAttribute('data-theme') || 'light';
+          const next = current === 'dark' ? 'light' : 'dark';
+          document.documentElement.setAttribute('data-theme', next);
+          localStorage.setItem('theme', next);
+          syncLabel();
+        });
+      })();
+    </script>
+  </body>
+</html>

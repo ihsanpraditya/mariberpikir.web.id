@@ -1,16 +1,147 @@
 ---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { calculateReadingTime } from '../utils/readingTime';
+
+const allEssays = await getCollection('esai');
+const essays = allEssays.sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+
+const categoryLabels: Record<'ekonomi' | 'politik' | 'sosial', string> = {
+  ekonomi: 'Ekonomi',
+  politik: 'Politik',
+  sosial: 'Sosial',
+};
+
+const formatTanggal = (date: Date) =>
+  date.toLocaleDateString('id-ID', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  });
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<BaseLayout title="Mari Berpikir — Esai Ekonomi, Politik, dan Sosial">
+  <section class="mb-12">
+    <h1 class="font-heading text-3xl leading-tight font-semibold tracking-tight sm:text-4xl">
+      Esai Panjang Berbasis Data
+    </h1>
+    <p class="mt-4 text-lg leading-relaxed" style="color: var(--text-muted);">
+      Membahas ekonomi, politik, dan dinamika sosial dari sudut pandang objektif dan intelektual.
+      Dirancang untuk dibaca perlahan selama 15–20 menit, bukan sekadar digulir sekilas.
+    </p>
+
+    <!-- Filter Kategori Minimal -->
+    <nav class="mt-7 flex flex-wrap gap-2 font-sans text-xs uppercase tracking-wider" aria-label="Filter kategori">
+      <button
+        type="button"
+        data-filter="all"
+        class="filter-btn cursor-pointer border px-3 py-1.5 font-semibold"
+        style="border-color: var(--accent-maroon); color: var(--accent-maroon);"
+      >
+        Semua
+      </button>
+      <button
+        type="button"
+        data-filter="ekonomi"
+        class="filter-btn cursor-pointer border px-3 py-1.5"
+        style="border-color: var(--border-subtle); color: var(--text-muted);"
+      >
+        Ekonomi
+      </button>
+      <button
+        type="button"
+        data-filter="politik"
+        class="filter-btn cursor-pointer border px-3 py-1.5"
+        style="border-color: var(--border-subtle); color: var(--text-muted);"
+      >
+        Politik
+      </button>
+      <button
+        type="button"
+        data-filter="sosial"
+        class="filter-btn cursor-pointer border px-3 py-1.5"
+        style="border-color: var(--border-subtle); color: var(--text-muted);"
+      >
+        Sosial
+      </button>
+    </nav>
+  </section>
+
+  <section aria-label="Daftar Esai">
+    {
+      essays.length === 0 ? (
+        <p style="color: var(--text-muted);">Belum ada esai yang dipublikasikan.</p>
+      ) : (
+        <ul class="divide-y" style="border-color: var(--border-subtle);">
+          {essays.map((entry) => {
+            const minutes = calculateReadingTime(entry.body ?? '');
+            return (
+              <li
+                class="essay-item py-8 first:pt-0"
+                data-category={entry.data.category}
+                style="border-color: var(--border-subtle);"
+              >
+                <div
+                  class="mb-2 flex flex-wrap items-center gap-x-2.5 font-sans text-xs uppercase tracking-widest"
+                  style="color: var(--text-muted);"
+                >
+                  <span style="color: var(--accent-maroon);" class="font-semibold">
+                    {categoryLabels[entry.data.category]}
+                  </span>
+                  <span aria-hidden="true">·</span>
+                  <time datetime={entry.data.pubDate.toISOString()}>
+                    {formatTanggal(entry.data.pubDate)}
+                  </time>
+                  <span aria-hidden="true">·</span>
+                  <span>{minutes} menit baca</span>
+                </div>
+
+                <h2 class="font-heading text-2xl leading-snug font-semibold">
+                  <a
+                    href={`/esai/${entry.id}/`}
+                    class="no-underline hover:underline underline-offset-4"
+                    style="color: var(--text-primary);"
+                  >
+                    {entry.data.title}
+                  </a>
+                </h2>
+
+                <p class="mt-2.5 text-base leading-relaxed" style="color: var(--text-muted);">
+                  {entry.data.thesis}
+                </p>
+              </li>
+            );
+          })}
+        </ul>
+      )
+    }
+  </section>
+
+  <script is:inline>
+    (function () {
+      const buttons = document.querySelectorAll('.filter-btn');
+      const items = document.querySelectorAll('.essay-item');
+
+      buttons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const filter = btn.getAttribute('data-filter');
+
+          buttons.forEach(function (b) {
+            const isActive = b === btn;
+            b.style.borderColor = isActive ? 'var(--accent-maroon)' : 'var(--border-subtle)';
+            b.style.color = isActive ? 'var(--accent-maroon)' : 'var(--text-muted)';
+            b.style.fontWeight = isActive ? '600' : '400';
+          });
+
+          items.forEach(function (item) {
+            const cat = item.getAttribute('data-category');
+            const show = filter === 'all' || cat === filter;
+            item.style.display = show ? '' : 'none';
+          });
+        });
+      });
+    })();
+  </script>
+</BaseLayout>
